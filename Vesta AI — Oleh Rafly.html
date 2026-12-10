@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vesta AI — Oleh Rafly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    /* Subtle clean light background */
+    .ambient-light {
+      background:
+        radial-gradient(ellipse 65% 40% at 50% -10%, rgba(37, 99, 235, 0.06), transparent),
+        radial-gradient(ellipse 45% 35% at 90% 95%, rgba(14, 165, 233, 0.04), transparent);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Animations */
+    @keyframes msgSlideIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes userMsgSend {
+      0% { opacity: 0; transform: translateY(20px) scale(0.94); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes fadeSlideDown {
+      0% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes sendFly {
+      0% { transform: translateX(0) scale(1); }
+      40% { transform: translateX(3px) translateY(-2px) scale(0.92); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; }
+      40% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .anim-msg-ai { animation: msgSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-msg-user { animation: userMsgSend 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-modal { animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-toast { animation: fadeSlideDown 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-float { animation: floatSlow 4s ease-in-out infinite; }
+    .anim-send-fly { animation: sendFly 0.35s ease-out; }
+
+    .typing-dot { animation: pulseDot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Interactive press & hover transitions */
+    .btn-interactive {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-interactive:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    /* Markdown prose styling (Light Theme) */
+    .prose-ai p { margin-bottom: 0.7rem; line-height: 1.7; color: #1e293b; }
+    .prose-ai p:last-child { margin-bottom: 0; }
+    .prose-ai ul, .prose-ai ol { margin: 0.5rem 0 0.75rem 1.25rem; color: #1e293b; }
+    .prose-ai ul { list-style-type: disc; }
+    .prose-ai ol { list-style-type: decimal; }
+    .prose-ai li { margin-bottom: 0.3rem; line-height: 1.6; }
+    .prose-ai h1, .prose-ai h2, .prose-ai h3 {
+      font-weight: 700;
+      color: #0f172a;
+      margin: 1rem 0 0.5rem;
+      line-height: 1.35;
+    }
+    .prose-ai h1 { font-size: 1.25rem; }
+    .prose-ai h2 { font-size: 1.125rem; }
+    .prose-ai h3 { font-size: 1rem; }
+    .prose-ai code:not(.block-code) {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.4rem;
+      font-size: 0.85em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .prose-ai blockquote {
+      border-left: 3px solid #2563eb;
+      padding-left: 0.9rem;
+      color: #475569;
+      margin: 0.7rem 0;
+    }
+    .prose-ai a {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex bg-white text-slate-900 antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity duration-200"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-50/95 backdrop-blur-xl border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+    <!-- Brand Header -->
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
+          <img
+            data-vesta-logo
+            src="https://drive.google.com/thumbnail?id=1sYZh3OOS28--0zFcGyWdhrikY0_QNaWm&sz=w512"
+            alt="Logo Vesta AI"
+            onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-cover"
+          />
+          <svg data-vesta-fallback class="w-5 h-5 text-blue-600 hidden" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-slate-900 tracking-tight">Vesta AI</h1>
+          <p class="text-[11px] text-slate-500">Dikembangkan oleh Rafly</p>
+        </div>
+      </div>
+      <button id="close-sidebar-btn" class="lg:hidden btn-interactive p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70" aria-label="Tutup menu">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="p-3">
+      <button id="new-chat-btn" class="btn-interactive w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-sm shadow-blue-600/15">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Chat Baru</span>
+      </button>
+    </div>
+
+    <!-- Chat History List -->
+    <div class="flex-1 overflow-y-auto px-3 pb-3 space-y-1">
+      <div class="px-2 py-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400 flex items-center justify-between">
+        <span>Riwayat Chat</span>
+        <button id="clear-history-btn" class="btn-interactive text-slate-400 hover:text-red-600 normal-case font-normal hidden">Hapus Semua</button>
+      </div>
+      <div id="chat-history-list" class="space-y-1"></div>
+    </div>
+
+    <!-- Preferences & Auth Footer -->
+    <div class="p-3 border-t border-slate-200 space-y-2 bg-slate-50">
+      <button id="open-settings-btn" class="btn-interactive w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-200/60">
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span>Preferensi Chat</span>
+      </button>
+
+      <!-- Auth Status Card -->
+      <div id="user-card" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="user-avatar" src="" alt="Avatar" class="w-8 h-8 rounded-full object-cover hidden bg-slate-200 ring-2 ring-blue-100" />
+          <div id="user-avatar-fallback" class="w-8 h-8 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-xs font-semibold text-blue-600 shrink-0">
+            T
+          </div>
+          <div class="min-w-0">
+            <p id="user-name" class="text-xs font-medium text-slate-900 truncate">Mode Tamu</p>
+            <p id="user-email" class="text-[11px] text-slate-500 truncate">Sisa 3 chat gratis</p>
+          </div>
+        </div>
+        <button id="auth-action-btn" class="btn-interactive px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
+          Masuk
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col min-w-0 h-full bg-white ambient-light relative">
+    <!-- Top Bar with Vesta AI Logo & Auth -->
+    <header class="h-14 px-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white/85 backdrop-blur-xl z-20 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="open-sidebar-btn" class="lg:hidden btn-interactive p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100" aria-label="Buka menu">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Top Logo Pill -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-sm overflow-hidden">
+            <img
+              data-vesta-logo
+              src="https://drive.google.com/thumbnail?id=1sYZh3OOS28--0zFcGyWdhrikY0_QNaWm&sz=w512"
+              alt="Logo Vesta AI"
+              onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+              class="w-full h-full object-cover"
+            />
+            <svg data-vesta-fallback class="w-4 h-4 text-blue-600 hidden" viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="text-sm font-bold tracking-tight text-slate-900">Vesta AI</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="guest-quota-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+          Tamu: 0/3 chat
+        </span>
+        <button id="header-google-btn" class="btn-interactive inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 shadow-sm">
+          <img id="header-user-avatar" src="" alt="" class="w-4 h-4 rounded-full object-cover hidden" />
+          <svg id="header-google-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span id="header-google-label">Masuk Google</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Scroll Area -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+      <!-- Empty / Welcome State -->
+      <div id="welcome-screen" class="max-w-2xl mx-auto h-full flex flex-col items-center justify-center text-center py-6">
+        <div class="anim-float w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-lg shadow-slate-200/70 mb-5 overflow-hidden">
+          <img
+            data-vesta-logo
+            src="https://drive.google.com/thumbnail?id=1sYZh3OOS28--0zFcGyWdhrikY0_QNaWm&sz=w512"
+            alt="Logo Vesta AI"
+            onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-cover"
+          />
+          <svg data-vesta-fallback class="w-8 h-8 text-blue-600 hidden" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Selamat datang di Vesta AI</h2>
+        <p class="text-sm text-slate-500 max-w-md mb-8">
+          Asisten cerdas yang dirancang dan dikembangkan oleh <span class="text-blue-600 font-semibold">Rafly</span>. Pilih model Rafily di atas kolom chat dan mulai percakapan.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+          <button class="starter-prompt btn-interactive p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-blue-400 hover:shadow-md hover:shadow-slate-200/60 hover:-translate-y-0.5 group" data-prompt="Buatkan halaman landing page modern untuk portfolio developer menggunakan HTML dan Tailwind CSS dalam satu blok kode.">
+            <p class="text-xs font-semibold text-blue-600 mb-1">Coding &amp; Live Preview</p>
+            <p class="text-xs text-slate-600 group-hover:text-slate-900 leading-relaxed">Buatkan halaman landing page modern dengan HTML &amp; CSS yang bisa langsung di-preview.</p>
+          </button>
+          <button class="starter-prompt btn-interactive p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-md hover:shadow-slate-200/60 hover:-translate-y-0.5 group" data-prompt="Jelaskan perbedaan REST API dan GraphQL secara singkat dengan contoh kasus.">
+            <p class="text-xs font-semibold text-emerald-600 mb-1">Konsep Teknis</p>
+            <p class="text-xs text-slate-600 group-hover:text-slate-900 leading-relaxed">Jelaskan perbedaan REST API dan GraphQL secara singkat dengan contoh kasus.</p>
+          </button>
+          <button class="starter-prompt btn-interactive p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-amber-400 hover:shadow-md hover:shadow-slate-200/60 hover:-translate-y-0.5 group" data-prompt="Buatkan kalkulator interaktif sederhana dengan HTML, CSS, dan JavaScript dalam satu file.">
+            <p class="text-xs font-semibold text-amber-600 mb-1">Mini Aplikasi Web</p>
+            <p class="text-xs text-slate-600 group-hover:text-slate-900 leading-relaxed">Buatkan kalkulator interaktif sederhana dengan HTML, CSS, dan JavaScript.</p>
+          </button>
+          <button class="starter-prompt btn-interactive p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md hover:shadow-slate-200/60 hover:-translate-y-0.5 group" data-prompt="Berikan 5 ide aplikasi AI SaaS sederhana yang bisa dibuat oleh developer solo.">
+            <p class="text-xs font-semibold text-sky-600 mb-1">Ide Produk</p>
+            <p class="text-xs text-slate-600 group-hover:text-slate-900 leading-relaxed">Berikan 5 ide aplikasi AI SaaS sederhana yang bisa dibuat oleh developer solo.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Messages Thread -->
+      <div id="messages-thread" class="max-w-3xl mx-auto space-y-5 hidden pb-4"></div>
+    </div>
+
+    <!-- Input Composer (Model switcher above chat box, no text below) -->
+    <div class="px-4 sm:px-6 pb-5 pt-2 bg-gradient-to-t from-white via-white to-transparent shrink-0">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <div class="inline-flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+              Model:
+            </span>
+            <label for="model-select" class="sr-only">Pilih Model AI Rafily</label>
+            <select id="model-select" class="btn-interactive bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer shadow-sm">
+              <option value="rafily-1-nano">Rafily-1 Nano</option>
+              <option value="rafily-1-lite">Rafily-1 Lite</option>
+              <option value="rafily-1-flash">Rafily-1 Flash</option>
+              <option value="rafily-2-swift" selected>Rafily-2 Swift</option>
+              <option value="rafily-2-core">Rafily-2 Core</option>
+              <option value="rafily-2-nexa">Rafily-2 Nexa</option>
+              <option value="rafily-3-prime">Rafily-3 Prime</option>
+              <option value="rafily-3-nexius">Rafily-3 Nexius</option>
+              <option value="rafily-3-sonnet">Rafily-3 Sonnet</option>
+              <option value="rafily-3-vertex">Rafily-3 Vertex</option>
+              <option value="rafily-3-quantum">Rafily-3 Quantum</option>
+              <option value="rafily-4-orion">Rafily-4 Orion</option>
+              <option value="rafily-4-aether">Rafily-4 Aether</option>
+              <option value="rafily-4-zenith">Rafily-4 Zenith</option>
+              <option value="rafily-4-elysium">Rafily-4 Elysium</option>
+            </select>
+          </div>
+        </div>
+        <form id="chat-form" class="relative flex items-end gap-2 bg-white border border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 rounded-2xl p-2 shadow-lg shadow-slate-200/60 transition-all duration-200">
+          <textarea
+            id="prompt-input"
+            rows="1"
+            placeholder="Ketik pesan untuk Vesta AI..."
+            class="flex-1 bg-transparent text-sm text-slate-900 placeholder-slate-400 px-2.5 py-2 resize-none focus:outline-none max-h-40 leading-relaxed"
+          ></textarea>
+          <button
+            type="button"
+            id="stop-btn"
+            class="hidden btn-interactive px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium shrink-0"
+          >
+            Stop
+          </button>
+          <button
+            type="submit"
+            id="send-btn"
+            class="btn-interactive p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shrink-0 shadow-sm"
+            aria-label="Kirim pesan"
+          >
+            <svg id="send-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Chat Preferences Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="anim-modal w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Preferensi Vesta AI</h3>
+        <button id="close-settings-btn" class="btn-interactive p-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div>
+          <label for="setting-system-prompt" class="block text-xs font-medium text-slate-700 mb-1.5">Instruksi Sistem (System Prompt)</label>
+          <textarea id="setting-system-prompt" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="setting-temperature" class="block text-xs font-medium text-slate-700 mb-1.5">Kreativitas (<span id="temp-val">0.7</span>)</label>
+            <input id="setting-temperature" type="range" min="0" max="2" step="0.1" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+          <div>
+            <label for="setting-max-tokens" class="block text-xs font-medium text-slate-700 mb-1.5">Maksimal Token</label>
+            <input id="setting-max-tokens" type="number" min="128" max="32768" step="128" class="w-full px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
+        <button id="reset-settings-btn" class="btn-interactive px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70">
+          Reset Default
+        </button>
+        <button id="save-settings-btn" class="btn-interactive px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white">
+          Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="anim-modal w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto shadow-md overflow-hidden">
+        <img
+          data-vesta-logo
+          src="https://drive.google.com/thumbnail?id=1sYZh3OOS28--0zFcGyWdhrikY0_QNaWm&sz=w512"
+          alt="Logo Vesta AI"
+          class="w-full h-full object-cover"
+        />
+        <svg data-vesta-fallback class="w-6 h-6 text-blue-600 hidden" viewBox="0 0 24 24" fill="none">
+          <path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900">Masuk ke Vesta AI</h3>
+        <p id="auth-modal-desc" class="text-xs text-slate-500 mt-1">Riwayat chat dan prompt Anda akan tetap tersimpan aman setelah masuk dengan Google.</p>
+      </div>
+      <button id="modal-google-signin-btn" class="btn-interactive w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium shadow-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Masuk dengan Google</span>
+      </button>
+      <button id="guest-continue-btn" class="btn-interactive w-full px-4 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+        Nanti Saja
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Code Preview Modal -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/50 backdrop-blur-md">
+    <div class="anim-modal w-full max-w-5xl h-[85vh] bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="text-sm font-semibold text-slate-900">Live Preview Kode</h3>
+          <span id="preview-lang-badge" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-medium">html</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="preview-copy-btn" class="btn-interactive px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-medium">
+            Salin Kode
+          </button>
+          <button id="close-preview-btn" class="btn-interactive p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70" aria-label="Tutup preview">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-white relative">
+        <iframe id="preview-iframe" sandbox="allow-scripts" class="w-full h-full border-0 bg-white" title="Live Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + Firestore + Vesta AI Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJ7hYmECyucIDPNKxwwWwU-FJ4LVsqRaY",
+      authDomain: "kirimo-3ea77.firebaseapp.com",
+      projectId: "kirimo-3ea77",
+      storageBucket: "kirimo-3ea77.firebasestorage.app",
+      messagingSenderId: "690039332308",
+      appId: "1:690039332308:web:15f64cc161da22b81d4a41",
+      measurementId: "G-H1JZQ4HQF7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch (_) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Logo fallback handler if Google Drive image cannot be loaded
+    document.querySelectorAll("img[data-vesta-logo]").forEach((img) => {
+      img.addEventListener("error", () => {
+        img.classList.add("hidden");
+        const fallback = img.parentElement?.querySelector("[data-vesta-fallback]");
+        if (fallback) fallback.classList.remove("hidden");
+      });
+    });
+
+    // Secret Gateway Config fetched from Firestore (collection: "config", doc: "vesta_ai")
+    let _gw = {
+      u: "",
+      k: "",
+      loaded: false
+    };
+
+    async function loadSecretConfigFromFirestore() {
+      try {
+        const snap = await getDoc(doc(db, "config", "vesta_ai"));
+        if (snap.exists()) {
+          const data = snap.data();
+          let base = (data.baseUrl || "").trim();
+          const mdLink = base.match(/\((https?:\/\/[^)\s]+)\)/i);
+          if (mdLink) base = mdLink[1];
+          base = base.replace(/^['"\[<\s]+|['"\]>\s]+$/g, "").replace(/\/+$/, "");
+          if (base && !base.endsWith("/v1")) base += "/v1";
+          _gw.u = base;
+          _gw.k = (data.apiKey || "").trim().replace(/^['"\s]+|['"\s]+$/g, "");
+          _gw.loaded = Boolean(_gw.u && _gw.k);
+        }
+      } catch (_) {
+        _gw.loaded = false;
+      }
+    }
+
+    // Custom Vesta AI Models by Rafly
+    const VESTA_MODELS = [
+      { name: "Rafily-1 Nano", id: "rafily-1-nano", backend: "gpt-5-nano" },
+      { name: "Rafily-1 Lite", id: "rafily-1-lite", backend: "gemini/gemini-3.1-flash-lite" },
+      { name: "Rafily-1 Flash", id: "rafily-1-flash", backend: "deepseek-v4-flash" },
+      { name: "Rafily-2 Swift", id: "rafily-2-swift", backend: "gpt-4o-mini" },
+      { name: "Rafily-2 Core", id: "rafily-2-core", backend: "gpt-5-mini" },
+      { name: "Rafily-2 Nexa", id: "rafily-2-nexa", backend: "claude-haiku-4-5" },
+      { name: "Rafily-3 Prime", id: "rafily-3-prime", backend: "gpt-5" },
+      { name: "Rafily-3 Nexius", id: "rafily-3-nexius", backend: "deepseek-v4-pro" },
+      { name: "Rafily-3 Sonnet", id: "rafily-3-sonnet", backend: "claude-sonnet-5" },
+      { name: "Rafily-3 Vertex", id: "rafily-3-vertex", backend: "gemini/gemini-3.1-pro-preview" },
+      { name: "Rafily-3 Quantum", id: "rafily-3-quantum", backend: "gpt-5.4" },
+      { name: "Rafily-4 Orion", id: "rafily-4-orion", backend: "grok-4.7" },
+      { name: "Rafily-4 Aether", id: "rafily-4-aether", backend: "kimi-k3" },
+      { name: "Rafily-4 Zenith", id: "rafily-4-zenith", backend: "claude-sonnet-5-5" },
+      { name: "Rafily-4 Elysium", id: "rafily-4-elysium", backend: "gpt-5.6-sol" }
+    ];
+
+    const DEFAULT_PREFS = {
+      systemPrompt: "Kamu adalah asisten AI cerdas dan ramah yang dikembangkan oleh Rafly. Jawablah dalam bahasa yang sama dengan pengguna secara jelas, rapi, dan terstruktur. Jika pengguna meminta kode web/HTML/CSS/JS, berikan dalam blok kode yang lengkap agar bisa langsung di-preview.",
+      temperature: 0.7,
+      maxTokens: 4096,
+      selectedModelId: "rafily-2-swift"
+    };
+
+    const GUEST_CHAT_LIMIT = 3;
+
+    // Safe localStorage helpers
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+    function removeStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {}
+    }
+
+    // App State
+    let prefs = { ...DEFAULT_PREFS, ...readStorage("vesta_prefs", {}) };
+    let currentUser = null;
+    let conversations = [];
+    let activeChatId = null;
+    let guestChatCount = Number(readStorage("vesta_guest_count", 0)) || 0;
+    let isStreaming = false;
+    let abortController = null;
+    let currentPreviewCode = "";
+
+    // DOM Elements
+    const sidebar = document.getElementById("sidebar");
+    const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+    const openSidebarBtn = document.getElementById("open-sidebar-btn");
+    const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+    const newChatBtn = document.getElementById("new-chat-btn");
+    const clearHistoryBtn = document.getElementById("clear-history-btn");
+    const chatHistoryList = document.getElementById("chat-history-list");
+    const modelSelect = document.getElementById("model-select");
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const messagesThread = document.getElementById("messages-thread");
+    const chatMessagesContainer = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const promptInput = document.getElementById("prompt-input");
+    const sendBtn = document.getElementById("send-btn");
+    const sendIcon = document.getElementById("send-icon");
+    const stopBtn = document.getElementById("stop-btn");
+
+    // Auth UI Elements
+    const userAvatar = document.getElementById("user-avatar");
+    const userAvatarFallback = document.getElementById("user-avatar-fallback");
+    const userNameEl = document.getElementById("user-name");
+    const userEmailEl = document.getElementById("user-email");
+    const authActionBtn = document.getElementById("auth-action-btn");
+    const headerGoogleBtn = document.getElementById("header-google-btn");
+    const headerUserAvatar = document.getElementById("header-user-avatar");
+    const headerGoogleIcon = document.getElementById("header-google-icon");
+    const headerGoogleLabel = document.getElementById("header-google-label");
+    const guestQuotaBadge = document.getElementById("guest-quota-badge");
+    const authModal = document.getElementById("auth-modal");
+    const authModalTitle = document.getElementById("auth-modal-title");
+    const authModalDesc = document.getElementById("auth-modal-desc");
+    const modalGoogleSigninBtn = document.getElementById("modal-google-signin-btn");
+    const guestContinueBtn = document.getElementById("guest-continue-btn");
+
+    // Preferences Modal Elements
+    const settingsModal = document.getElementById("settings-modal");
+    const openSettingsBtn = document.getElementById("open-settings-btn");
+    const closeSettingsBtn = document.getElementById("close-settings-btn");
+    const settingSystemPrompt = document.getElementById("setting-system-prompt");
+    const settingTemperature = document.getElementById("setting-temperature");
+    const tempVal = document.getElementById("temp-val");
+    const settingMaxTokens = document.getElementById("setting-max-tokens");
+    const resetSettingsBtn = document.getElementById("reset-settings-btn");
+    const saveSettingsBtn = document.getElementById("save-settings-btn");
+
+    // Preview Modal Elements
+    const previewModal = document.getElementById("preview-modal");
+    const previewIframe = document.getElementById("preview-iframe");
+    const previewLangBadge = document.getElementById("preview-lang-badge");
+    const previewCopyBtn = document.getElementById("preview-copy-btn");
+    const closePreviewBtn = document.getElementById("close-preview-btn");
+
+    // Sync Model Selector
+    function initModelSelector() {
+      if (VESTA_MODELS.some((m) => m.id === prefs.selectedModelId)) {
+        modelSelect.value = prefs.selectedModelId;
+      } else {
+        modelSelect.value = DEFAULT_PREFS.selectedModelId;
+      }
+    }
+
+    function getSelectedModelObj() {
+      const selectedId = modelSelect.value;
+      return VESTA_MODELS.find((m) => m.id === selectedId) || VESTA_MODELS[3];
+    }
+
+    function getSelectedBackendModel() {
+      return getSelectedModelObj().backend;
+    }
+
+    function updateGuestQuotaUI() {
+      if (currentUser) {
+        guestQuotaBadge.classList.add("hidden");
+        guestQuotaBadge.classList.remove("sm:inline-flex");
+      } else {
+        guestQuotaBadge.classList.add("hidden", "sm:inline-flex");
+        const used = Math.min(guestChatCount, GUEST_CHAT_LIMIT);
+        const remaining = Math.max(0, GUEST_CHAT_LIMIT - used);
+        guestQuotaBadge.textContent = `Tamu: ${used}/${GUEST_CHAT_LIMIT} chat`;
+        userEmailEl.textContent = remaining > 0 ? `Sisa ${remaining} chat gratis` : "Batas tamu tercapai";
+      }
+    }
+
+    function openAuthModal(forceLimit = false) {
+      if (forceLimit) {
+        authModalTitle.textContent = "Batas 3 Chat Tamu Tercapai";
+        authModalDesc.textContent = "Masuk dengan Google untuk melanjutkan percakapan tanpa batas. Semua riwayat chat dan prompt Anda tidak akan hilang.";
+        guestContinueBtn.textContent = "Tutup";
+      } else {
+        authModalTitle.textContent = "Masuk ke Vesta AI";
+        authModalDesc.textContent = "Riwayat chat dan prompt Anda akan tetap tersimpan aman setelah masuk dengan Google.";
+        guestContinueBtn.textContent = "Nanti Saja";
+      }
+      authModal.classList.remove("hidden");
+      authModal.classList.add("flex");
+    }
+
+    // Toast Helper
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-white border-slate-200 text-slate-800",
+        success: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        error: "bg-red-50 border-red-200 text-red-800",
+      };
+      toast.className = `anim-toast pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-lg ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = "opacity 0.22s ease, transform 0.22s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 220);
+      }, 4000);
+    }
+
+    // Clipboard Helper
+    async function copyText(text, btn) {
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (_) {}
+      if (!ok) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          ta.remove();
+        } catch (_) {}
+      }
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = ok ? "Tersalin!" : "Gagal";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      }
+    }
+
+    // Live Code Preview Modal
+    function openCodePreview(code, lang) {
+      currentPreviewCode = code;
+      const normalizedLang = (lang || "html").toLowerCase();
+      previewLangBadge.textContent = normalizedLang;
+
+      let docHtml = code;
+      if (normalizedLang === "css") {
+        docHtml = `<!DOCTYPE html><html><head><style>${code}</style></head><body><div style="padding:24px;font-family:sans-serif"><h3>CSS Preview</h3><p>Elemen contoh untuk CSS Anda.</p><button>Tombol</button></div></body></html>`;
+      } else if (normalizedLang === "javascript" || normalizedLang === "js") {
+        docHtml = `<!DOCTYPE html><html><head><style>body{font-family:monospace;padding:16px;background:#f8fafc;color:#0f172a;}</style></head><body><div id="app"></div><pre id="out"></pre><script>const log=(...a)=>{document.getElementById('out').textContent+=a.map(x=>typeof x==='object'?JSON.stringify(x,null,2):String(x)).join(' ')+'\\n';};console.log=log;try{${code}}catch(e){log('Error:',e.message);}<\/script></body></html>`;
+      } else if (normalizedLang === "svg") {
+        docHtml = `<!DOCTYPE html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#ffffff;">${code}</body></html>`;
+      }
+
+      previewIframe.srcdoc = docHtml;
+      previewModal.classList.remove("hidden");
+      previewModal.classList.add("flex");
+    }
+
+    function closeCodePreview() {
+      previewModal.classList.add("hidden");
+      previewModal.classList.remove("flex");
+      previewIframe.srcdoc = "";
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Markdown Renderer with Copy & Live Preview Buttons
+    function renderMarkdown(text) {
+      if (!text) return "";
+      const codeBlocks = [];
+      let processed = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeLang = escapeHtml(lang || "code");
+        const lowerLang = (lang || "").toLowerCase();
+        const canPreview = ["html", "htm", "svg", "css", "js", "javascript"].includes(lowerLang) || code.includes("<html") || code.includes("<div") || code.includes("<svg");
+        const safeCode = escapeHtml(code.replace(/\n$/, ""));
+        codeBlocks.push(
+          `<div class="my-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm">` +
+          `<div class="flex items-center justify-between px-3 py-2 bg-slate-800 border-b border-slate-700 text-[11px] text-slate-300">` +
+          `<span class="font-medium uppercase tracking-wider">${safeLang}</span>` +
+          `<div class="flex items-center gap-1.5">` +
+          (canPreview
+            ? `<button type="button" class="preview-code-btn btn-interactive px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium" data-code-idx="${idx}" data-lang="${safeLang}">Preview</button>`
+            : "") +
+          `<button type="button" class="copy-code-btn btn-interactive px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium" data-code-idx="${idx}">Salin</button>` +
+          `</div>` +
+          `</div>` +
+          `<pre class="p-3.5 overflow-x-auto text-xs leading-relaxed text-slate-100 font-mono"><code class="block-code">${safeCode}</code></pre>` +
+          `</div>`
+        );
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      processed = escapeHtml(processed);
+      processed = processed.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      processed = processed.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+      processed = processed.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+      processed = processed.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+      processed = processed.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      processed = processed.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      processed = processed.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      processed = processed.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
+
+      const lines = processed.split("\n");
+      let html = "";
+      let inUl = false;
+      let inOl = false;
+
+      for (const line of lines) {
+        const ulMatch = line.match(/^\s*[-*] (.+)$/);
+        const olMatch = line.match(/^\s*\d+\. (.+)$/);
+        if (ulMatch) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${ulMatch[1]}</li>`;
+        } else if (olMatch) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${olMatch[1]}</li>`;
+        } else {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (line.trim() === "") {
+            html += "";
+          } else if (line.startsWith("<h") || line.startsWith("<blockquote") || line.startsWith("@@CODEBLOCK_")) {
+            html += line;
+          } else {
+            html += `<p>${line}</p>`;
+          }
+        }
+      }
+      if (inUl) html += "</ul>";
+      if (inOl) html += "</ol>";
+
+      html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || "");
+      return html;
+    }
+
+    // Storage Key per User
+    function getChatsStorageKey() {
+      const uid = currentUser ? currentUser.uid : "guest";
+      return `vesta_chats_${uid}`;
+    }
+
+    function mergeGuestChatsIntoUser(uid) {
+      const guestChats = readStorage("vesta_chats_guest", []);
+      const userKey = `vesta_chats_${uid}`;
+      const userChats = readStorage(userKey, []);
+
+      if (guestChats.length > 0) {
+        const existingIds = new Set(userChats.map((c) => c.id));
+        const merged = [...guestChats.filter((c) => !existingIds.has(c.id)), ...userChats];
+        writeStorage(userKey, merged);
+        removeStorage("vesta_chats_guest");
+        removeStorage("vesta_guest_count");
+        guestChatCount = 0;
+      }
+    }
+
+    function loadConversations(preserveActiveId = null) {
+      conversations = readStorage(getChatsStorageKey(), []);
+      if (preserveActiveId && conversations.some((c) => c.id === preserveActiveId)) {
+        activeChatId = preserveActiveId;
+      } else {
+        activeChatId = conversations.length > 0 ? conversations[0].id : null;
+      }
+      renderSidebarHistory();
+      renderActiveChat();
+    }
+
+    function saveConversations() {
+      writeStorage(getChatsStorageKey(), conversations);
+    }
+
+    function getActiveConversation() {
+      return conversations.find((c) => c.id === activeChatId) || null;
+    }
+
+    function createNewChat() {
+      if (isStreaming) return;
+      activeChatId = null;
+      renderSidebarHistory();
+      renderActiveChat();
+      closeMobileSidebar();
+      promptInput.focus();
+    }
+
+    function openMobileSidebar() {
+      sidebar.classList.remove("-translate-x-full");
+      sidebarBackdrop.classList.remove("hidden");
+    }
+    function closeMobileSidebar() {
+      sidebar.classList.add("-translate-x-full");
+      sidebarBackdrop.classList.add("hidden");
+    }
+
+    function renderSidebarHistory() {
+      chatHistoryList.innerHTML = "";
+      if (conversations.length === 0) {
+        clearHistoryBtn.classList.add("hidden");
+        const empty = document.createElement("p");
+        empty.className = "px-2 py-4 text-xs text-slate-400 text-center";
+        empty.textContent = "Belum ada riwayat chat.";
+        chatHistoryList.appendChild(empty);
+        return;
+      }
+
+      clearHistoryBtn.classList.remove("hidden");
+      conversations.forEach((chat) => {
+        const isActive = chat.id === activeChatId;
+        const row = document.createElement("div");
+        row.className = `btn-interactive group flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs cursor-pointer ${
+          isActive
+            ? "bg-white text-slate-900 font-semibold border border-slate-200 shadow-sm"
+            : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
+        }`;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "truncate flex-1";
+        titleSpan.textContent = chat.title || "Chat Baru";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-red-600 transition-all";
+        delBtn.title = "Hapus chat";
+        delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          conversations = conversations.filter((c) => c.id !== chat.id);
+          if (activeChatId === chat.id) {
+            activeChatId = conversations[0]?.id || null;
+          }
+          saveConversations();
+          renderSidebarHistory();
+          renderActiveChat();
+        });
+
+        row.addEventListener("click", () => {
+          if (isStreaming) return;
+          activeChatId = chat.id;
+          renderSidebarHistory();
+          renderActiveChat();
+          closeMobileSidebar();
+        });
+
+        row.appendChild(titleSpan);
+        row.appendChild(delBtn);
+        chatHistoryList.appendChild(row);
+      });
+    }
+
+    function renderActiveChat() {
+      const chat = getActiveConversation();
+      if (!chat || chat.messages.length === 0) {
+        welcomeScreen.classList.remove("hidden");
+        messagesThread.classList.add("hidden");
+        messagesThread.innerHTML = "";
+        return;
+      }
+
+      welcomeScreen.classList.add("hidden");
+      messagesThread.classList.remove("hidden");
+      messagesThread.innerHTML = "";
+
+      chat.messages.forEach((msg) => {
+        appendMessageElement(msg.role, msg.content, false, false);
+      });
+      scrollToBottom();
+    }
+
+    function appendMessageElement(role, content, isTyping = false, animate = true) {
+      const wrapper = document.createElement("div");
+      const animClass = animate ? (role === "user" ? "anim-msg-user" : "anim-msg-ai") : "";
+      wrapper.className = `flex gap-3 ${role === "user" ? "justify-end" : "justify-start"} ${animClass}`;
+
+      if (role === "user") {
+        const bubble = document.createElement("div");
+        bubble.className = "max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-blue-600 text-white text-sm leading-relaxed whitespace-pre-wrap shadow-sm";
+        bubble.textContent = content;
+        wrapper.appendChild(bubble);
+      } else {
+        const avatar = document.createElement("div");
+        avatar.className = "w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 mt-0.5 shadow-sm overflow-hidden";
+        avatar.innerHTML = `<img src="https://drive.google.com/thumbnail?id=1sYZh3OOS28--0zFcGyWdhrikY0_QNaWm&sz=w512" alt="Vesta AI" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><svg style="display:none" class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L12 19.5L19.5 5.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+        const body = document.createElement("div");
+        body.className = "flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-800 prose-ai";
+
+        if (isTyping && !content) {
+          body.innerHTML = `<div class="flex items-center gap-1.5 py-1.5"><span class="w-2 h-2 rounded-full bg-blue-600 typing-dot"></span><span class="w-2 h-2 rounded-full bg-blue-500 typing-dot"></span><span class="w-2 h-2 rounded-full bg-sky-500 typing-dot"></span></div>`;
+        } else {
+          body.innerHTML = renderMarkdown(content);
+          wireCodeActions(body, content);
+        }
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(body);
+      }
+
+      messagesThread.appendChild(wrapper);
+      return wrapper;
+    }
+
+    function wireCodeActions(container, rawText) {
+      const matches = [...rawText.matchAll(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g)];
+      container.querySelectorAll(".copy-code-btn").forEach((btn) => {
+        const idx = Number(btn.getAttribute("data-code-idx"));
+        const codeText = matches[idx]?.[2]?.replace(/\n$/, "") || "";
+        btn.addEventListener("click", () => copyText(codeText, btn));
+      });
+      container.querySelectorAll(".preview-code-btn").forEach((btn) => {
+        const idx = Number(btn.getAttribute("data-code-idx"));
+        const lang = btn.getAttribute("data-lang") || "html";
+        const codeText = matches[idx]?.[2]?.replace(/\n$/, "") || "";
+        btn.addEventListener("click", () => openCodePreview(codeText, lang));
+      });
+    }
+
+    function scrollToBottom() {
+      chatMessagesContainer.scrollTo({
+        top: chatMessagesContainer.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+
+    // Send Chat Message
+    async function handleSendMessage(rawPrompt) {
+      const text = rawPrompt.trim();
+      if (!text || isStreaming) return;
+
+      // Enforce 3-chat guest limit before requiring Google Sign-In
+      if (!currentUser && guestChatCount >= GUEST_CHAT_LIMIT) {
+        writeStorage("vesta_draft_prompt", promptInput.value);
+        openAuthModal(true);
+        return;
+      }
+
+      // Ensure secret config is loaded from Firestore
+      if (!_gw.loaded) {
+        await loadSecretConfigFromFirestore();
+      }
+      if (!_gw.loaded) {
+        showToast("Konfigurasi database belum tersedia. Pastikan dokumen config/vesta_ai sudah diatur di Firestore.", "error");
+        return;
+      }
+
+      // Trigger send button animation
+      sendIcon.classList.remove("anim-send-fly");
+      void sendIcon.offsetWidth;
+      sendIcon.classList.add("anim-send-fly");
+
+      if (!activeChatId) {
+        const newChat = {
+          id: "chat_" + Date.now(),
+          title: text.slice(0, 42) + (text.length > 42 ? "..." : ""),
+          messages: []
+        };
+        conversations.unshift(newChat);
+        activeChatId = newChat.id;
+      }
+
+      const chat = getActiveConversation();
+      chat.messages.push({ role: "user", content: text });
+      saveConversations();
+      renderSidebarHistory();
+
+      welcomeScreen.classList.add("hidden");
+      messagesThread.classList.remove("hidden");
+      appendMessageElement("user", text, false, true);
+
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      removeStorage("vesta_draft_prompt");
+
+      const assistantMsg = { role: "assistant", content: "" };
+      chat.messages.push(assistantMsg);
+      const assistantEl = appendMessageElement("assistant", "", true, true);
+      const bodyEl = assistantEl.querySelector(".prose-ai");
+      scrollToBottom();
+
+      isStreaming = true;
+      sendBtn.classList.add("hidden");
+      stopBtn.classList.remove("hidden");
+      abortController = new AbortController();
+
+      const activeModel = getSelectedModelObj();
+      const identityInstruction = `Identitas model aktifmu saat ini adalah ${activeModel.name} (bagian dari Vesta AI yang dikembangkan oleh Rafly). Jika pengguna bertanya "kamu model apa", "model apa ini", atau menanyakan nama modelmu, WAJIB jawab bahwa kamu adalah model ${activeModel.name}. Jangan pernah menyebut nama model atau penyedia lain.`;
+      const combinedSystemPrompt = [identityInstruction, prefs.systemPrompt.trim()].filter(Boolean).join("\n\n");
+      const payloadMessages = [{ role: "system", content: combinedSystemPrompt }];
+      chat.messages.slice(0, -1).forEach((m) => {
+        payloadMessages.push({ role: m.role, content: m.content });
+      });
+
+      try {
+        const response = await fetch(`${_gw.u}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${_gw.k}`
+          },
+          body: JSON.stringify({
+            model: getSelectedBackendModel(),
+            messages: payloadMessages,
+            temperature: Number(prefs.temperature ?? 0.7),
+            max_tokens: Number(prefs.maxTokens ?? 4096),
+            stream: true
+          }),
+          signal: abortController.signal
+        });
+
+        if (!response.ok) {
+          let detail = "";
+          try {
+            const errJson = await response.json();
+            detail = errJson?.error?.message || errJson?.message || "";
+          } catch (_) {}
+          const safeDetail = detail.replace(/https?:\/\/[^\s]+/gi, "[server]").replace(/sk-[A-Za-z0-9_-]+/g, "[key]");
+          throw new Error(`HTTP_${response.status}${safeDetail ? ": " + safeDetail : ""}`);
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("text/event-stream") && response.body) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed || !trimmed.startsWith("data:")) continue;
+              const dataStr = trimmed.slice(5).trim();
+              if (dataStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(dataStr);
+                const delta = parsed.choices?.[0]?.delta?.content || "";
+                if (delta) {
+                  assistantMsg.content += delta;
+                  bodyEl.innerHTML = renderMarkdown(assistantMsg.content);
+                  scrollToBottom();
+                }
+              } catch (_) {}
+            }
+          }
+        } else {
+          const data = await response.json();
+          assistantMsg.content = data.choices?.[0]?.message?.content || "Tidak ada respons dari model.";
+          bodyEl.innerHTML = renderMarkdown(assistantMsg.content);
+        }
+
+        if (!assistantMsg.content) {
+          assistantMsg.content = "_(Tidak ada teks yang dikembalikan)_";
+          bodyEl.innerHTML = renderMarkdown(assistantMsg.content);
+        }
+        wireCodeActions(bodyEl, assistantMsg.content);
+        saveConversations();
+
+        // Increment guest chat counter after successful AI response
+        if (!currentUser) {
+          guestChatCount += 1;
+          writeStorage("vesta_guest_count", guestChatCount);
+          updateGuestQuotaUI();
+          if (guestChatCount >= GUEST_CHAT_LIMIT) {
+            setTimeout(() => openAuthModal(true), 600);
+          }
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          assistantMsg.content += "\n\n_(Dihentikan oleh pengguna)_";
+          bodyEl.innerHTML = renderMarkdown(assistantMsg.content);
+          wireCodeActions(bodyEl, assistantMsg.content);
+          saveConversations();
+        } else {
+          const rawMsg = (err?.message || "Kendala tidak diketahui")
+            .replace(/https?:\/\/[^\s)\]]+/gi, "[server]")
+            .replace(/sk-[A-Za-z0-9_-]+/g, "[key]");
+          const reason = rawMsg === "Failed to fetch"
+            ? "Koneksi ke server AI diblokir browser (CORS/jaringan)."
+            : rawMsg;
+          const safeErr = `Terjadi kendala saat memproses permintaan (${reason}).`;
+          assistantMsg.content = safeErr;
+          bodyEl.innerHTML = `<p class="text-red-600">${escapeHtml(safeErr)}</p>`;
+          showToast(safeErr, "error");
+        }
+      } finally {
+        isStreaming = false;
+        abortController = null;
+        sendBtn.classList.remove("hidden");
+        stopBtn.classList.add("hidden");
+        scrollToBottom();
+      }
+    }
+
+    // Google Auth Logic
+    async function triggerGoogleSignIn() {
+      // Save current draft prompt before popup opens
+      if (promptInput.value.trim()) {
+        writeStorage("vesta_draft_prompt", promptInput.value);
+      }
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        authModal.classList.add("hidden");
+        authModal.classList.remove("flex");
+        showToast(`Selamat datang, ${result.user.displayName || result.user.email}!`, "success");
+      } catch (err) {
+        if (err.code === "auth/popup-closed-by-user") {
+          showToast("Login dibatalkan.", "info");
+        } else if (err.code === "auth/unauthorized-domain" || err.code === "auth/operation-not-supported-in-this-environment") {
+          showToast("Domain ini belum diotorisasi di Firebase Console.", "error");
+        } else {
+          showToast("Gagal masuk dengan Google. Silakan coba lagi.", "error");
+        }
+      }
+    }
+
+    async function triggerSignOut() {
+      try {
+        await signOut(auth);
+        showToast("Berhasil keluar dari akun Google.", "info");
+      } catch (_) {
+        showToast("Gagal keluar dari akun.", "error");
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const previousActiveId = activeChatId;
+      currentUser = user;
+
+      if (user) {
+        // Merge guest chats so zero history is lost on login!
+        mergeGuestChatsIntoUser(user.uid);
+
+        userNameEl.textContent = user.displayName || "Pengguna Google";
+        userEmailEl.textContent = user.email || "";
+        if (user.photoURL) {
+          userAvatar.src = user.photoURL;
+          userAvatar.classList.remove("hidden");
+          userAvatarFallback.classList.add("hidden");
+          headerUserAvatar.src = user.photoURL;
+          headerUserAvatar.classList.remove("hidden");
+          headerGoogleIcon.classList.add("hidden");
+        } else {
+          userAvatar.classList.add("hidden");
+          userAvatarFallback.classList.remove("hidden");
+          userAvatarFallback.textContent = (user.displayName || "G")[0].toUpperCase();
+          headerUserAvatar.classList.add("hidden");
+          headerGoogleIcon.classList.remove("hidden");
+        }
+        authActionBtn.textContent = "Keluar";
+        headerGoogleLabel.textContent = user.displayName ? user.displayName.split(" ")[0] : "Akun";
+      } else {
+        userAvatar.classList.add("hidden");
+        userAvatarFallback.classList.remove("hidden");
+        userAvatarFallback.textContent = "T";
+        userNameEl.textContent = "Mode Tamu";
+        authActionBtn.textContent = "Masuk";
+        headerUserAvatar.classList.add("hidden");
+        headerGoogleIcon.classList.remove("hidden");
+        headerGoogleLabel.textContent = "Masuk Google";
+      }
+
+      updateGuestQuotaUI();
+      loadConversations(previousActiveId);
+
+      // Restore any draft prompt typed before login
+      const savedDraft = readStorage("vesta_draft_prompt", "");
+      if (savedDraft && !promptInput.value) {
+        promptInput.value = savedDraft;
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+      }
+
+      await loadSecretConfigFromFirestore();
+    });
+
+    // Preferences Modal Logic
+    function openSettingsModal() {
+      settingSystemPrompt.value = prefs.systemPrompt;
+      settingTemperature.value = prefs.temperature;
+      tempVal.textContent = prefs.temperature;
+      settingMaxTokens.value = prefs.maxTokens;
+      settingsModal.classList.remove("hidden");
+      settingsModal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add("hidden");
+      settingsModal.classList.remove("flex");
+    }
+
+    // Event Listeners
+    openSidebarBtn.addEventListener("click", openMobileSidebar);
+    closeSidebarBtn.addEventListener("click", closeMobileSidebar);
+    sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+    newChatBtn.addEventListener("click", createNewChat);
+
+    clearHistoryBtn.addEventListener("click", () => {
+      conversations = [];
+      activeChatId = null;
+      saveConversations();
+      renderSidebarHistory();
+      renderActiveChat();
+      showToast("Semua riwayat chat dihapus.", "info");
+    });
+
+    modelSelect.addEventListener("change", () => {
+      prefs.selectedModelId = modelSelect.value;
+      writeStorage("vesta_prefs", prefs);
+      const selected = VESTA_MODELS.find((m) => m.id === modelSelect.value);
+      if (selected) showToast(`Model aktif: ${selected.name}`, "info");
+    });
+
+    authActionBtn.addEventListener("click", () => {
+      if (currentUser) {
+        triggerSignOut();
+      } else {
+        openAuthModal(false);
+      }
+    });
+
+    headerGoogleBtn.addEventListener("click", () => {
+      if (currentUser) {
+        openAuthModal(false);
+      } else {
+        triggerGoogleSignIn();
+      }
+    });
+
+    modalGoogleSigninBtn.addEventListener("click", triggerGoogleSignIn);
+    guestContinueBtn.addEventListener("click", () => {
+      authModal.classList.add("hidden");
+      authModal.classList.remove("flex");
+    });
+
+    openSettingsBtn.addEventListener("click", openSettingsModal);
+    closeSettingsBtn.addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) {
+        authModal.classList.add("hidden");
+        authModal.classList.remove("flex");
+      }
+    });
+
+    closePreviewBtn.addEventListener("click", closeCodePreview);
+    previewModal.addEventListener("click", (e) => {
+      if (e.target === previewModal) closeCodePreview();
+    });
+    previewCopyBtn.addEventListener("click", () => copyText(currentPreviewCode, previewCopyBtn));
+
+    settingTemperature.addEventListener("input", () => {
+      tempVal.textContent = settingTemperature.value;
+    });
+
+    resetSettingsBtn.addEventListener("click", () => {
+      prefs = { ...DEFAULT_PREFS };
+      writeStorage("vesta_prefs", prefs);
+      openSettingsModal();
+      showToast("Preferensi dikembalikan ke default.", "info");
+    });
+
+    saveSettingsBtn.addEventListener("click", () => {
+      prefs = {
+        ...prefs,
+        systemPrompt: settingSystemPrompt.value.trim() || DEFAULT_PREFS.systemPrompt,
+        temperature: parseFloat(settingTemperature.value) || 0.7,
+        maxTokens: parseInt(settingMaxTokens.value, 10) || 4096
+      };
+      writeStorage("vesta_prefs", prefs);
+      closeSettingsModal();
+      showToast("Preferensi disimpan.", "success");
+    });
+
+    document.querySelectorAll(".starter-prompt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const prompt = btn.getAttribute("data-prompt");
+        if (prompt) handleSendMessage(prompt);
+      });
+    });
+
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+      writeStorage("vesta_draft_prompt", promptInput.value);
+    });
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(promptInput.value);
+      }
+    });
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleSendMessage(promptInput.value);
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (abortController) abortController.abort();
+    });
+
+    // Init
+    initModelSelector();
+    updateGuestQuotaUI();
+    loadConversations();
+    loadSecretConfigFromFirestore();
+  </script>
+</body>
+</html>
