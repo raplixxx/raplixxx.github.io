@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raplix</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;800&family=Source+Serif+4:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#141414;--mute:#6b6b6b;--line:#dedede;--ac:#1b45d8}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",sans-serif}
+a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit;color:inherit}
+input:not([type=color],[type=checkbox]),textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.btn{display:inline-block;padding:10px 18px;border:1px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer;font-weight:600;transition:.2s}
+.btn:hover{background:var(--ink);color:#fff}.btn:active{transform:translateY(2px)}.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+header b{font-size:1.3rem;font-weight:800}main{max-width:900px;margin:auto;padding:28px 20px 80px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.08;letter-spacing:-.02em;margin-bottom:16px;overflow-wrap:anywhere}h2{margin:36px 0 12px}
+.mute{color:var(--mute)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.item{display:flex;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);transition:padding .2s}.item:hover{padding-left:8px}
+.item h3{font:700 1.35rem/1.25 "Source Serif 4",serif}.item img{width:96px;height:72px;object-fit:cover}
+.url{display:flex;align-items:center;border:2px solid var(--ink);border-radius:4px;padding:0 12px;margin:20px 0;max-width:460px}.url input{border:0!important;padding-left:2px!important;outline:0}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.banner{width:100%;aspect-ratio:3/1;object-fit:cover}.ava{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.read,#body{font:1.18rem/1.75 "Source Serif 4",serif;overflow-wrap:anywhere}.read img,#body img{max-width:100%}blockquote{border-left:3px solid var(--ac);padding-left:16px}
+#body{min-height:45vh;border:1px solid var(--line);padding:16px}
+.tabs{display:flex;gap:20px;overflow-x:auto;border-bottom:1px solid var(--line)}.tabs a{padding:10px 0;white-space:nowrap}.tabs .on{border-bottom:3px solid var(--ac);font-weight:800}
+.stat{font-size:2.6rem;font-weight:800;margin-right:28px}
+#load{position:fixed;inset:0;background:#141414;display:grid;place-content:center;z-index:9;transition:opacity .5s}#load.off{opacity:0;visibility:hidden;transition:.5s}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;background:var(--ink);color:#fff;padding:12px;border-radius:4px;display:none;z-index:8}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/fat-horse-65
+   MIT License, Copyright (c) Praashoo7 (Prashant) */
+.nf404{display:flex;align-items:center;justify-content:center;width:30em;max-width:100%;height:30em;margin:auto;position:relative;overflow:hidden;isolation:isolate;line-height:normal;
+& *{box-sizing:content-box}
+.main{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:5em}
+.antenna{width:5em;height:5em;border-radius:50%;border:2px solid black;background-color:#f27405;margin-bottom:-6em;margin-left:0;z-index:-1}
+.antenna_shadow{position:absolute;background:transparent;width:50px;height:56px;margin-left:1.68em;border-radius:45%;transform:rotate(140deg);border:4px solid transparent;box-shadow:inset 0 16px #a85103,inset 0 16px 1px 1px #a85103}
+.antenna::after{content:"";position:absolute;margin-top:-9.4em;margin-left:.4em;transform:rotate(-25deg);width:1em;height:.5em;border-radius:50%;background:#f69e50}
+.antenna::before{content:"";position:absolute;margin-top:.2em;margin-left:1.25em;transform:rotate(-20deg);width:1.5em;height:.8em;border-radius:50%;background:#f69e50}
+.a1{position:relative;top:-102%;left:-130%;width:12em;height:5.5em;border-radius:50px;background-image:linear-gradient(#171717,#171717,#353535,#353535,#171717);transform:rotate(-29deg);clip-path:polygon(50% 0%,49% 100%,52% 100%)}
+.a1d{position:relative;top:-211%;left:-35%;transform:rotate(45deg);width:.5em;height:.5em;border-radius:50%;border:2px solid black;background:#979797;z-index:99}
+.a2{position:relative;top:-210%;left:-10%;width:12em;height:4em;border-radius:50px;background-color:#171717;background-image:linear-gradient(#171717,#171717,#353535,#353535,#171717);margin-right:5em;clip-path:polygon(47% 0,47% 0,34% 34%,54% 25%,32% 100%,29% 96%,49% 32%,30% 38%);transform:rotate(-8deg)}
+.a2d{position:relative;top:-294%;left:94%;width:.5em;height:.5em;border-radius:50%;border:2px solid black;background:#979797;z-index:99}
+.notfound_text{background:black;padding-left:.3em;padding-right:.3em;font-size:.75em;color:white;letter-spacing:0;border-radius:5px;z-index:10}
+.tv{width:17em;height:9em;margin-top:3em;border-radius:15px;background:#d36604;display:flex;justify-content:center;border:2px solid #1d0e01;box-shadow:inset .2em .2em #e69635}
+.tv::after{content:"";position:absolute;width:17em;height:9em;border-radius:15px;background:repeating-radial-gradient(#d36604 0 .0001%,#00000070 0 .0002%) 50% 0/2500px 2500px,repeating-conic-gradient(#d36604 0 .0001%,#00000070 0 .0002%) 60% 60%/2500px 2500px;background-blend-mode:difference;opacity:.09}
+.curve_svg{position:absolute;margin-top:.25em;margin-left:-.25em;height:12px;width:12px}
+.display_div{display:flex;align-items:center;align-self:center;justify-content:center;border-radius:15px;box-shadow:3.5px 3.5px 0 #e69635}
+.screen_out{width:auto;height:auto;border-radius:10px}
+.screen_out1{width:11em;height:7.75em;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.screen,.screenM{width:13em;height:7.85em;font-family:Montserrat,sans-serif;border-radius:10px;z-index:99;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#252525;letter-spacing:.15em;text-align:center}
+.screen{border:2px solid #1d0e01;background:repeating-radial-gradient(#000 0 .0001%,#fff 0 .0002%) 50% 0/2500px 2500px,repeating-conic-gradient(#000 0 .0001%,#fff 0 .0002%) 60% 60%/2500px 2500px;background-blend-mode:difference;animation:nf404-b .2s infinite alternate}
+.screenM{position:relative;border:2px solid black;overflow:hidden;background:linear-gradient(to right,#002fc6 0%,#002bb2 14.2857142857%,#3a3a3a 14.2857142857%,#303030 28.5714285714%,#ff0afe 28.5714285714%,#f500f4 42.8571428571%,#6c6c6c 42.8571428571%,#626262 57.1428571429%,#0affd9 57.1428571429%,#00f5ce 71.4285714286%,#3a3a3a 71.4285714286%,#303030 85.7142857143%,white 85.7142857143%,#fafafa 100%)}
+.screenM:before,.screenM:after{content:"";position:absolute;left:0;z-index:1;width:100%}
+.screenM:before{top:0;height:68.4782608696%;background:linear-gradient(to right,white 0%,#fafafa 14.2857142857%,#ffe60a 14.2857142857%,#f5dc00 28.5714285714%,#0affd9 28.5714285714%,#00f5ce 42.8571428571%,#10ea00 42.8571428571%,#0ed600 57.1428571429%,#ff0afe 57.1428571429%,#f500f4 71.4285714286%,#ed0014 71.4285714286%,#d90012 85.7142857143%,#002fc6 85.7142857143%,#002bb2 100%)}
+.screenM:after{bottom:0;height:21.7391304348%;background:linear-gradient(to right,#006c6b 0%,#005857 16.6666666667%,white 16.6666666667%,#fafafa 33.3333333333%,#001b75 33.3333333333%,#001761 50%,#6c6c6c 50%,#626262 66.6666666667%,#929292 66.6666666667%,#888 83.3333333333%,#3a3a3a 83.3333333333%,#303030 100%)}
+.lines{display:flex;column-gap:.1em;align-self:flex-end}
+.line1,.line3{width:2px;height:.5em;background:black;border-radius:25px 25px 0 0;margin-top:.5em}
+.line2{flex-grow:1;width:2px;height:1em;background:black;border-radius:25px 25px 0 0}
+.buttons_div{width:4.25em;align-self:center;height:8em;background:#e69635;border:2px solid #1d0e01;padding:.6em;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;row-gap:.75em;box-shadow:3px 3px 0 #e69635}
+.b1,.b2{width:1.65em;height:1.65em;border-radius:50%;background:#7f5934;border:2px solid black;box-shadow:inset 2px 2px 1px #b49577,-2px 0 #513721,-2px 0 0 1px black}
+.b1::before,.b1::after,.b1 div,.b2::before,.b2::after{content:"";position:absolute;background:#000}
+.b1::before{margin-top:1em;margin-left:.5em;transform:rotate(47deg);border-radius:5px;width:.1em;height:.4em}
+.b1::after{margin-top:.9em;margin-left:.8em;transform:rotate(47deg);border-radius:5px;width:.1em;height:.55em}
+.b1 div{margin-top:-.1em;margin-left:.65em;transform:rotate(45deg);width:.15em;height:1.5em}
+.b2::before{margin-top:1.05em;margin-left:.8em;transform:rotate(-45deg);border-radius:5px;width:.15em;height:.4em}
+.b2::after{margin-top:-.1em;margin-left:.65em;transform:rotate(-45deg);width:.15em;height:1.5em}
+.speakers{display:flex;flex-direction:column;row-gap:.5em}
+.speakers .g1{display:flex;column-gap:.25em}
+.speakers .g1 .g11,.g12,.g13{width:.65em;height:.65em;border-radius:50%;background:#7f5934;border:2px solid black;box-shadow:inset 1.25px 1.25px 1px #b49577}
+.speakers .g{width:auto;height:2px;background:#171717}
+.bottom{width:100%;height:auto;display:flex;align-items:center;justify-content:center;column-gap:8.7em}
+.base1,.base2{height:1em;width:2em;border:2px solid #171717;background:#4d4d4d;margin-top:-.15em;z-index:-1}
+.base3{position:absolute;height:.15em;width:17.5em;background:#171717;margin-top:.8em}
+.text_404{position:absolute;display:flex;flex-direction:row;column-gap:6em;z-index:-5;margin-bottom:2em;align-items:center;justify-content:center;opacity:.5;font-family:Montserrat,sans-serif}
+.text_404>div{transform:scaleY(24.5) scaleX(9)}
+@media only screen and (max-width:395px){.text_404{column-gap:4em}.text_404>div{transform:scaleY(25) scaleX(8)}}
+@media (max-width:275px),(max-height:520px){.main{position:relative}}
+@media only screen and (max-width:1024px){.screenM{display:flex}.screen{display:none}}
+@media only screen and (min-width:1025px){.screen{display:flex}.screenM{display:none}}
+}
+@keyframes nf404-b{100%{background-position:50% 0,60% 50%}}
+/* From Uiverse.io by Vosoone - https://uiverse.io/Vosoone/jolly-sheep-54
+   MIT License, Copyright (c) Vosoone (Vosoone) */
+.bl{width:min(100%,560px);aspect-ratio:1;margin:auto;overflow:hidden;background:#141414}
+#load .bl{width:min(100vw,560px)}
+.bl svg{width:100%;height:100%;display:block}
+.bl .grid-line{stroke:#222;stroke-width:.5}
+.bl .browser-frame{fill:#111;stroke:#666;stroke-width:1;filter:drop-shadow(0 0 10px rgba(0,0,0,.9))}
+.bl .browser-top{fill:#1a1a1a}
+.bl .loading-text{font-family:Haettenschweiler,sans-serif;font-size:14px;fill:#e4e4e4}
+.bl .skeleton{fill:#2d2d2d;rx:4;ry:4;animation:bl-pulse 1.8s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,255,255,.02))}
+@keyframes bl-pulse{0%,100%{fill:#2d2d2d}50%{fill:#505050}}
+.bl .trace-flow{stroke-width:1;fill:none;stroke-dasharray:120 600;stroke-dashoffset:720;animation:bl-flow 5s linear infinite;opacity:.95;stroke-linejoin:round;filter:drop-shadow(0 0 8px currentColor) blur(.5px);color:#0cf}
+.bl .trace-flow:nth-child(1){stroke:url(#blg1)}.bl .trace-flow:nth-child(2){stroke:url(#blg2)}.bl .trace-flow:nth-child(3){stroke:url(#blg3)}.bl .trace-flow:nth-child(4){stroke:url(#blg4)}
+@keyframes bl-flow{from{stroke-dashoffset:720}to{stroke-dashoffset:0}}
+
+/* From Uiverse.io by Mahmoud-walid - https://uiverse.io/Mahmoud-walid/cuddly-dingo-93
+   MIT License, Copyright (c) Jerry Low - https://codepen.io/jerrylow/pen/JjdrmwY */
+@keyframes bb-rot{0%{transform:rotateY(0) rotateX(0) rotateZ(0)}50%{transform:rotateY(360deg) rotateX(360deg) rotateZ(0)}100%{transform:rotateY(720deg) rotateX(720deg) rotateZ(360deg)}}
+@keyframes bb-bounce{0%,95%,100%{transform:translateY(-70px) scale(1,1)}15%,85%{transform:translateY(-56px) scale(1,1)}45%{transform:translateY(70px) scale(1,1)}50%{transform:translateY(73.5px) scale(1,.92)}55%{transform:translateY(70px) scale(1,.95)}}
+@keyframes bb-shadow{0%,100%{filter:blur(3px);opacity:.6;transform:translateY(73px) scale(.5,.5)}45%,55%{filter:blur(1px);opacity:.9;transform:translateY(73px) scale(1,1)}}
+.bb{display:flex;flex-direction:column;align-items:center;
+.ball{animation:bb-bounce 1.2s infinite cubic-bezier(.42,0,.58,1);border-radius:50%;height:60px;width:60px;position:relative;transform:translateY(-70px);transform-style:preserve-3d;z-index:1}
+.ball::before{background:radial-gradient(circle at 36px 20px,#ff8c16,#b35100);border:2px solid #333;border-radius:50%;content:"";height:calc(100% + 6px);width:calc(100% + 6px);left:-6px;top:-3px;position:absolute;transform:translateZ(1vmin)}
+.inner{animation:bb-rot 25s infinite linear;border-radius:50%;height:100%;width:100%;position:absolute;transform-style:preserve-3d}
+.line::before,.line::after{border:2px solid #333;border-radius:50%;content:"";height:99%;width:99%;position:absolute}
+.line::before{transform:rotate3d(0,0,0,0)}.line::after{transform:rotate3d(1,0,0,90deg)}
+.line--two::before{transform:rotate3d(0,0,0,2deg)}.line--two::after{transform:rotate3d(1,0,0,88deg)}
+.oval::before,.oval::after{border-top:4px solid #333;border-radius:50%;content:"";height:99%;width:99%;position:absolute}
+.oval::before{transform:rotate3d(1,0,0,45deg) translate3d(0,0,6px)}.oval::after{transform:rotate3d(1,0,0,-45deg) translate3d(0,0,-6px)}
+.oval--two::before{transform:rotate3d(1,0,0,135deg) translate3d(0,0,-6px)}.oval--two::after{transform:rotate3d(1,0,0,-135deg) translate3d(0,0,6px)}
+.shadow{animation:bb-shadow 1.2s infinite cubic-bezier(.42,0,.58,1);background:#000;filter:blur(2px);border-radius:50%;height:6px;width:54px;transform:translateY(73px)}}
+#load{background:#f6f8ff}#load.dk{background:#141414}
+/* tema biru */
+:root{--bg:#f6f8ff;--ink:#0b1a55;--mute:#5a6491;--line:#dbe4fb;--ac:#0a5cff}
+body{font-family:Roboto,sans-serif}
+header{box-shadow:0 2px 10px #0b1a5510;border:0}header b{color:var(--ink)}header b em{font-style:normal;color:#0a5cff}
+main{max-width:640px;padding:16px 16px 110px}
+input:not([type=color],[type=checkbox]),textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:13px}
+.btn{border:1.5px solid var(--ac);color:var(--ac);border-radius:12px;text-align:center}
+.btn:hover{background:#e8efff;color:var(--ac)}.pri,.pri:hover{background:var(--ac);color:#fff}
+.wide{display:block;width:100%;margin-top:14px}
+.hero{background:linear-gradient(120deg,#021c6b,#0a5cff);color:#fff;border-radius:18px;padding:26px 20px 40px;position:relative;overflow:hidden;margin-bottom:14px}
+.hero h1{font-size:1.8rem;margin:0 0 6px;position:relative;z-index:1}.hero p{position:relative;z-index:1}
+.hero::after{content:"";position:absolute;width:140%;height:120px;border-radius:50%;left:10%;bottom:-100px;border-top:3px solid #9cc4ff;background:#ffffff26}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.note{background:#e8efff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;text-align:center}
+.grid a{background:#eef3ff;border-radius:14px;padding:14px 4px;font-size:.82rem}.grid svg{display:block;margin:0 auto 6px;color:var(--ac)}
+.grid b{display:block;font-size:1.6rem}
+.big{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#e8efff;border:2px solid var(--ac);display:block;margin:0 auto 10px}
+.item{border-color:var(--line)}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.bar i{height:7px;border-radius:9px;background:var(--line)}
+#bot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:3}
+#bot a{font-size:.75rem;text-align:center;color:var(--ink)}#bot svg{display:block;margin:auto}#bot .on,#bot .on svg{color:var(--ac)}
+#msg{bottom:80px}
+</style></head><body>
+<div id="load"><!-- From Uiverse.io by Mahmoud-walid - https://uiverse.io/Mahmoud-walid/cuddly-dingo-93
+MIT License, Copyright (c) Jerry Low - https://codepen.io/jerrylow/pen/JjdrmwY -->
+<div class="bb" role="status" aria-label="Memuat"><div class="ball"><div class="inner"><div class="line"></div><div class="line line--two"></div><div class="oval"></div><div class="oval oval--two"></div></div></div><div class="shadow"></div></div></div>
+<header id="top"></header><main id="app"></main><nav id="bot"></nav><div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+const [{initializeApp},A,F]=await Promise.all([import(V+"app.js"),import(V+"auth.js"),import(V+"firestore.js")]);
+const app=initializeApp({apiKey:"AIzaSyDHIi4O4JcXgJ0g0VJaR0aK_OWNaFCzl0c",authDomain:"raplix-blog.firebaseapp.com",projectId:"raplix-blog",storageBucket:"raplix-blog.firebasestorage.app",messagingSenderId:"26140665673",appId:"1:26140665673:web:71f2f1e99dc29116965c98"});
+const auth=A.getAuth(app),db=F.getFirestore(app),{doc,getDoc,setDoc,updateDoc,deleteDoc,getDocs,collection,query,where,increment,runTransaction}=F;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const say=m=>{const e=$('#msg');e.textContent=m;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',3500)};
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(n=>'abcdefghijklmnopqrstuvwxyz0123456789'[n%36]).join('');
+const get=async(c,id)=>(await getDoc(doc(db,c,id))).data();
+const list=async(c,...w)=>(await getDocs(query(collection(db,c),...w.map(([k,v])=>where(k,'==',v))))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
+const date=t=>new Date(t).toLocaleDateString('id-ID',{dateStyle:'long'});
+const text=h=>new DOMParser().parseFromString(h,'text/html').body.textContent;
+let user=null,me=null;
+const go=p=>{history.pushState(0,'',p);route()};
+const login=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>say('Login gagal: '+e.code));
+const img=(file,max)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};i.onerror=no;i.src=URL.createObjectURL(file)});
+const view=h=>{$('#app').innerHTML=h;$('#app').style.animation='none';void $('#app').offsetWidth;$('#app').style.animation=''};
+const items=(ps,edit)=>ps.map(p=>`<a class="item" href="${edit?'/tulis/'+p.id:`/${p.slug}/${p.id}.html`}"><div><h3>${esc(p.title||'Tanpa judul')}</h3><p class="mute">${esc(text(p.body).slice(0,110))}</p><small class="mute">${date(p.at)}${edit?`, ${p.status}, ${p.views} dilihat`:`, /${esc(p.slug)}`}</small></div>${p.cover?`<img src="${esc(p.cover)}" alt="">`:''}</a>`).join('')||'<p class="mute">Belum ada tulisan.</p>';
+
+async function home(){view(`<div class="hero"><h1>Punya sesuatu untuk ditulis? Beri ia alamat.</h1><p>Baca dulu tulisan orang lain. Kalau sudah cocok, buat blogmu sendiri.</p></div><div class="url">raplix.my.id/<input id="try" placeholder="nama-blogmu" aria-label="Coba nama blog"></div><button class="btn pri" data-start>Get Started</button><h2>Dari para penulis</h2><div id="feed" class="mute">Memuat…</div><h2>Yang kamu dapat</h2><p>Tulisan tanpa batas, editor lengkap, banner dan foto profil, komentar, statistik, serta cadangan data.</p><div class="row"><button class="btn pri" data-start>Get Started</button></div>`);
+ const ps=await list('posts',['status','terbit']).catch(()=>[]);$('#feed').innerHTML=items(ps.slice(0,20))}
+
+const icon=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const I={home:'M3 11 12 3l9 8M5 10v10h14V10',doc:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',chart:'M5 20v-7M12 20V4M19 20v-11',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-7 15-7 16 0',pen:'M4 20l4-1L20 7l-3-3L5 16z',chat:'M4 5h16v11H9l-5 4z',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'};
+const hero=(h,p)=>`<div class="hero"><h1>${h}</h1><p>${p}</p></div>`;
+const to=p=>{history.replaceState(0,'',p);return route()};
+const ages=v=>`<select id="age">${Array.from({length:68},(_,i)=>i+13).map(n=>`<option value="${n}" ${n===v?'selected':''}>${n} Tahun</option>`).join('')}</select>`;
+const pw=(id,ph)=>`<div class="row"><input type="password" id="${id}" placeholder="${ph}" style="flex:1;width:auto"><button class="btn" data-eye>Lihat</button></div>`;
+const photoIn=()=>{$('#photo').onchange=async e=>{const u=await img(e.target.files[0],256);e.target.dataset.v=u;$('#pv').src=u}};
+let pick='';
+function authPage(reg){view(hero(reg?'Buat Akun Baru':'Masuk',reg?'Gabung dengan Raplix Blog untuk menulis dan berkomentar.':'Senang melihat kamu kembali.')+`<div class="card">${reg?'<input id="un" placeholder="Nama pengguna"><p></p>':''}<input id="em" type="email" placeholder="Email">${pw('p1','Kata sandi')}${reg?pw('p2','Konfirmasi kata sandi'):''}<button class="btn pri wide" id="ok">${reg?'Daftar Sekarang':'Masuk'}</button><button class="btn wide" id="gg">${reg?'Daftar':'Masuk'} dengan Google</button><p class="row">${reg?'Sudah punya akun? <a class="btn" href="/masuk">Login di sini</a>':'Belum punya akun? <a class="btn" href="/daftar">Daftar</a>'}</p></div>`);
+ $('#gg').onclick=login;
+ $('#ok').onclick=async()=>{const e=$('#em').value.trim(),p=$('#p1').value;
+  if(reg&&p!==$('#p2').value)return say('Konfirmasi kata sandi tidak sama.');
+  try{if(reg){const n=$('#un').value.trim();const c=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(c.user,{displayName:n})}else await A.signInWithEmailAndPassword(auth,e,p)}catch(x){say('Gagal: '+x.code)}}}
+function address(){view(hero('Buat Alamat Blog Kamu','Tentukan alamat unik untuk blogmu.')+`<div class="card"><h3>Alamat Blog Kamu</h3><input id="slug" maxlength="30" placeholder="nama-blog" value="${esc(pick)}"><button class="btn pri wide" id="cek">Cek Ketersediaan</button><div class="card note" style="margin-top:14px">Pratinjau:<br><b id="pre">raplix.my.id/</b></div><p>Gunakan nama yang mudah diingat, tanpa spasi (pakai tanda hubung).</p><button class="btn pri wide" id="next">Lanjutkan Pendaftaran</button></div><div class="card note">Penting: alamat blog tidak dapat diubah.</div>`);
+ const val=()=>$('#slug').value.trim().toLowerCase(),show=()=>$('#pre').textContent='raplix.my.id/'+val();show();$('#slug').oninput=show;
+ const free=async()=>{const v=val();if(!/^[a-z0-9-]{3,30}$/.test(v)||['dashboard','dasbor','tulis','daftar','masuk','profile','settings'].includes(v)){say('Nama tidak bisa dipakai (3–30 huruf, angka, atau -).');return}if(await get('blogs',v)){say('Nama sudah dipakai.');return}return v};
+ $('#cek').onclick=async()=>{if(await free())say('Tersedia!')};
+ $('#next').onclick=async()=>{const v=await free();if(v){pick=v;go('/daftar/profil')}}}
+function profileStep(){if(!pick)return to('/daftar');view(hero('Lengkapi Profil Kamu','Atur foto, nama pengguna, dan umur.')+`<div class="card"><img class="big" id="pv" src="${esc(user.photoURL||'')}" alt=""><input type="file" id="photo" accept="image/*"><label>Nama Pengguna</label><input id="name" maxlength="40" value="${esc(user.displayName||'')}"><label>Umur</label>${ages()}<button class="btn pri wide" id="ok">Simpan &amp; Lanjutkan</button></div><div class="card note">Umur hanya terlihat oleh kamu.</div>`);photoIn();
+ $('#ok').onclick=async()=>{const name=$('#name').value.trim(),age=+$('#age').value,photo=$('#photo').dataset.v||user.photoURL||'';if(!name)return say('Isi nama pengguna.');
+  try{await runTransaction(db,async t=>{if((await t.get(doc(db,'blogs',pick))).exists())throw 0;
+   t.set(doc(db,'blogs',pick),{uid:user.uid,title:name,desc:'',name,photo,banner:'',color:'#0a5cff',comments:true,noindex:false,perPage:10});t.set(doc(db,'users',user.uid),{slug:pick,age})});
+   me=await mine();go('/daftar/sukses')}catch(e){say(e===0?'Nama blog sudah dipakai.':'Gagal menyimpan.')}}}
+const card=()=>`<div class="card" style="text-align:center"><img class="big" src="${esc(me.photo)}" alt=""><h2 style="margin:0">${esc(me.name)}</h2><p>${me.age?me.age+' Tahun':''}</p><a href="/${me.slug}" style="color:var(--ac)">raplix.my.id/${me.slug}</a></div>`;
+const success=()=>view(hero('Pendaftaran Berhasil!','Selamat datang di Raplix Blog. Blogmu siap digunakan.')+card()+'<a class="btn pri wide" href="/dashboard">Masuk ke Dashboard</a><a class="btn wide" href="/">Kembali ke Beranda</a>');
+const stats=async()=>{const[ps,cs]=await Promise.all([list('posts',['uid',user.uid]),list('comments',['slug',me.slug])]);return{ps,html:`<div class="card grid">${[[ps.length,'Total Artikel'],[cs.length,'Komentar'],[ps.reduce((n,p)=>n+p.views,0),'Total Dilihat']].map(([n,l])=>`<span><b>${n}</b>${l}</span>`).join('')}</div>`}};
+async function dhome(){const{ps,html}=await stats();view(hero(`Selamat datang, ${esc(me.name)}!`,'Senang melihat kamu kembali di Raplix Blog.')+html+`<div class="card"><h3>Aksi Cepat</h3><div class="grid">${[['/tulis','pen','Tulis Artikel'],['/dashboard/posting','doc','Kelola'],['/dashboard/komentar','chat','Komentar'],['/settings','gear','Pengaturan']].map(([h,i,l])=>`<a href="${h}">${icon(I[i])}${l}</a>`).join('')}</div></div><div class="card"><h3>Artikel Terbaru</h3>${items(ps.slice(0,3),1)}</div>`)}
+async function profile(){const{html}=await stats();view(card()+`<div class="card"><h3>Detail Profil</h3><img class="big" id="pv" src="${esc(me.photo)}" alt=""><input type="file" id="photo" accept="image/*"><label>Nama Pengguna</label><input id="name" maxlength="40" value="${esc(me.name)}"><label>Umur</label>${ages(me.age)}<button class="btn pri wide" id="ok">Simpan</button></div>`+html+'<a class="btn wide" href="/settings">Pengaturan Akun</a><button class="btn wide" id="out">Logout dari Akun</button>');photoIn();
+ $('#out').onclick=()=>A.signOut(auth).then(()=>go('/'));
+ $('#ok').onclick=async()=>{const d={name:$('#name').value.trim()||me.name,photo:$('#photo').dataset.v||me.photo},age=+$('#age').value;try{await updateDoc(doc(db,'blogs',me.slug),d);await updateDoc(doc(db,'users',user.uid),{age});Object.assign(me,d,{age});say('Tersimpan.');route()}catch{say('Gagal menyimpan.')}}}
+function settings(sub){const has=user.providerData.some(p=>p.providerId==='password');
+ if(sub==='password'){view(hero('Ubah Kata Sandi','Pastikan kata sandi kamu kuat dan aman.')+(has?`<div class="card">${pw('old','Kata sandi saat ini')}${pw('new','Kata sandi baru')}<div class="bar"><i></i><i></i><i></i><i></i></div>${pw('new2','Ulangi kata sandi baru')}<button class="btn pri wide" id="ok">Simpan Perubahan</button></div><div class="card note">Gunakan minimal 8 karakter, gabungan huruf besar, huruf kecil, angka, dan simbol.</div>`:'<div class="card">Akunmu masuk lewat Google. Kata sandi diubah di akun Google.</div>')+'<a class="btn wide" href="/settings">Kembali</a>');
+  if(!has)return;
+  $('#new').oninput=e=>{const v=e.target.value,n=[v.length>=8,/[A-Z]/.test(v)&&/[a-z]/.test(v),/\d/.test(v),/[^A-Za-z0-9]/.test(v)].filter(Boolean).length;document.querySelectorAll('.bar i').forEach((b,i)=>b.style.background=i<n?'#1fa463':'')};
+  $('#ok').onclick=async()=>{const p=$('#new').value;if(p.length<8||p!==$('#new2').value)return say('Minimal 8 karakter dan konfirmasi harus sama.');try{await A.reauthenticateWithCredential(user,A.EmailAuthProvider.credential(user.email,$('#old').value));await A.updatePassword(user,p);say('Kata sandi diubah.');go('/settings')}catch(x){say('Gagal: '+x.code)}};return}
+ view(hero('Pengaturan Akun','Kelola akun kamu di Raplix Blog.')+`<div class="card"><h3>Ubah Kata Sandi</h3><a class="btn wide" href="/settings/password">Ubah Kata Sandi</a></div><div class="card"><h3>Keamanan Akun</h3><p class="mute">${user.emailVerified?'Email sudah terverifikasi.':'Email belum terverifikasi.'}</p>${user.emailVerified?'':'<button class="btn wide" id="ver">Kirim Email Verifikasi</button>'}</div><div class="card"><h3>Blog</h3><a class="btn wide" href="/dashboard/setelan">Setelan Blog</a><a class="btn wide" href="/dashboard/tema">Tema &amp; Banner</a></div><a class="btn wide" href="/profile">Kembali ke Profil</a>`);
+ if($('#ver'))$('#ver').onclick=()=>A.sendEmailVerification(user).then(()=>say('Email verifikasi dikirim.')).catch(x=>say('Gagal: '+x.code))}
+const mine=async()=>{const u=await get('users',user.uid);return u&&{age:u.age,slug:u.slug,...await get('blogs',u.slug)}};
+
+async function dash(tab){if(tab==='home')return dhome();const tabs=['posting','komentar','statistik','tema','setelan'];
+ view(`<div class="tabs">${tabs.map(t=>`<a class="${t===tab?'on':''}" href="/dashboard/${t}">${t[0].toUpperCase()+t.slice(1)}</a>`).join('')}</div><div id="pane"></div>`);
+ const P=$('#pane'),ref=doc(db,'blogs',me.slug);
+ const form=(html,read)=>{P.innerHTML=html+'<div class="row"><button class="btn pri" id="save">Simpan</button></div>';
+  P.querySelectorAll('[type=file]').forEach(f=>f.onchange=async()=>{f.dataset.v=await img(f.files[0],f.id==='photo'?256:1200);say('Gambar siap, tekan Simpan.')});
+  $('#save').onclick=async()=>{const d=read();try{await updateDoc(ref,d);Object.assign(me,d);say('Tersimpan.')}catch{say('Gagal menyimpan.')}}};
+ const file=id=>$('#'+id).dataset.v;
+ if(tab==='tema')form(`<label>Banner</label><input type="file" id="banner" accept="image/*"><label><input type="checkbox" id="nob"> Hapus banner</label><label>Warna aksen</label><input type="color" id="color" value="${esc(me.color)}">`,()=>({color:$('#color').value,banner:$('#nob').checked?'':file('banner')||me.banner}));
+ else if(tab==='setelan'){form(`<label>Judul blog</label><input id="title" value="${esc(me.title)}"><label>Deskripsi</label><textarea id="desc">${esc(me.desc)}</textarea><label>Nama penulis</label><input id="name" value="${esc(me.name)}"><label>Foto profil</label><input type="file" id="photo" accept="image/*"><label>Tulisan per halaman</label><input type="number" id="per" min="1" max="50" value="${me.perPage}"><label><input type="checkbox" id="com" ${me.comments?'checked':''}> Izinkan komentar</label><label><input type="checkbox" id="noi" ${me.noindex?'checked':''}> Sembunyikan dari mesin pencari</label>`,()=>({title:$('#title').value,desc:$('#desc').value,name:$('#name').value,photo:file('photo')||me.photo,perPage:+$('#per').value||10,comments:$('#com').checked,noindex:$('#noi').checked}));
+  P.insertAdjacentHTML('beforeend',`<button class="btn" id="backup">Unduh cadangan</button> <button class="btn" id="out">Keluar</button>`);
+  $('#out').onclick=()=>A.signOut(auth).then(()=>go('/'));
+  $('#backup').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({blog:me,posts:await list('posts',['uid',user.uid])})]));a.download=me.slug+'.json';a.click()}}
+ else if(tab==='komentar'){const cs=await list('comments',['slug',me.slug]);P.innerHTML=cs.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><p>${esc(c.text)}</p></div><button class="btn" data-id="${c.id}">Hapus</button></div>`).join('')||'<p>Belum ada komentar.</p>';
+  P.onclick=async e=>{const id=e.target.dataset.id;if(id&&confirm('Hapus komentar ini?')){await deleteDoc(doc(db,'comments',id));dash(tab)}}}
+ else{const ps=await list('posts',['uid',user.uid]);
+  if(tab==='statistik')P.innerHTML=`<div class="row">${[[ps.length,'tulisan'],[ps.filter(p=>p.status==='draf').length,'draf'],[ps.reduce((n,p)=>n+p.views,0),'dilihat']].map(([n,l])=>`<span><span class="stat">${n}</span>${l}</span>`).join('')}</div>${items([...ps].sort((a,b)=>b.views-a.views),1)}`;
+  else{P.innerHTML=`<div class="row"><a class="btn pri" href="/tulis">Tulisan baru</a><a class="btn" href="/${me.slug}">Lihat blog</a></div><input id="q" placeholder="Cari tulisan"><div id="ls">${items(ps,1)}</div>`;
+   $('#q').oninput=e=>$('#ls').innerHTML=items(ps.filter(p=>(p.title+p.labels).toLowerCase().includes(e.target.value.toLowerCase())),1)}}}
+
+async function editor(id){const p=id?await get('posts',id):{title:'',body:'',labels:'',cover:'',status:'draf',at:Date.now(),views:0};
+ id=id||rid();
+ view(`<input id="t" placeholder="Judul" value="${esc(p.title)}"><div class="row">${[['bold','Tebal'],['italic','Miring'],['h2','Subjudul'],['blockquote','Kutipan'],['insertUnorderedList','Daftar'],['createLink','Tautan'],['pic','Gambar']].map(([c,l])=>`<button class="btn" data-cmd="${c}">${l}</button>`).join('')}<input type="file" id="pic" accept="image/*" hidden></div><div id="body" contenteditable>${DOMPurify.sanitize(p.body)}</div><label>Label (pisahkan dengan koma)</label><input id="lb" value="${esc(p.labels)}"><label>Gambar sampul</label><input type="file" id="cover" accept="image/*"><div class="row"><button class="btn pri" data-save="terbit">Terbitkan</button><button class="btn" data-save="draf">Simpan draf</button><button class="btn" id="del">Hapus</button></div><p class="mute" id="link"></p>`);
+ const link=()=>$('#link').textContent=p.status==='terbit'?`Bagikan: ${location.origin}/${me.slug}/${id}.html`:'';link();
+ $('#cover').onchange=async e=>p.cover=await img(e.target.files[0],800);
+ $('#pic').onchange=async e=>{const u=await img(e.target.files[0],900);$('#body').focus();document.execCommand('insertImage',false,u)};
+ document.querySelectorAll('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const c=b.dataset.cmd;
+  if(c==='pic')return $('#pic').click();
+  if(c==='h2'||c==='blockquote')return document.execCommand('formatBlock',false,c);
+  const v=c==='createLink'?prompt('Alamat tautan (https://…)'):null;if(c!=='createLink'||v)document.execCommand(c,false,v)}});
+ document.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{Object.assign(p,{uid:user.uid,slug:me.slug,title:$('#t').value.trim(),body:DOMPurify.sanitize($('#body').innerHTML),labels:$('#lb').value,status:b.dataset.save});
+  if(!p.title)return say('Isi judul dulu.');const{id:_,...d}=p;
+  try{await setDoc(doc(db,'posts',id),d);history.replaceState(0,'','/tulis/'+id);link();say(p.status==='terbit'?'Diterbitkan.':'Draf tersimpan.')}catch{say('Gagal menyimpan. Gambar mungkin terlalu besar atau terlalu banyak.')}});
+ $('#del').onclick=async()=>{if(!confirm('Hapus tulisan ini?'))return;try{await deleteDoc(doc(db,'posts',id))}catch{}go('/dashboard')}}
+
+const head=b=>`${b.banner?`<img class="banner" src="${esc(b.banner)}" alt="">`:''}<div class="row">${b.photo?`<img class="ava" src="${esc(b.photo)}" alt="">`:''}<div><a href="/${esc(b.slug)}"><b>${esc(b.title)}</b></a><div class="mute">oleh ${esc(b.name)}</div></div></div>`;
+const BL=`<!-- From Uiverse.io by Vosoone - https://uiverse.io/Vosoone/jolly-sheep-54
+MIT License, Copyright (c) Vosoone (Vosoone) --><div class="bl" role="status" aria-label="Memuat"><svg viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="blg1" x1="250" y1="120" x2="100" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00ccff"/><stop offset="100%" stop-color="#00ccff" stop-opacity="0.5"/></linearGradient><linearGradient id="blg2" x1="650" y1="120" x2="800" y2="300" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00ccff"/><stop offset="100%" stop-color="#00ccff" stop-opacity="0.5"/></linearGradient><linearGradient id="blg3" x1="250" y1="380" x2="400" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00ccff"/><stop offset="100%" stop-color="#00ccff" stop-opacity="0.5"/></linearGradient><linearGradient id="blg4" x1="650" y1="120" x2="500" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00ccff"/><stop offset="100%" stop-color="#00ccff" stop-opacity="0.5"/></linearGradient></defs><g><line x1="0" y1="0" x2="0" y2="100%" class="grid-line"/><line x1="100" y1="0" x2="100" y2="100%" class="grid-line"/><line x1="200" y1="0" x2="200" y2="100%" class="grid-line"/><line x1="300" y1="0" x2="300" y2="100%" class="grid-line"/><line x1="400" y1="0" x2="400" y2="100%" class="grid-line"/><line x1="500" y1="0" x2="500" y2="100%" class="grid-line"/><line x1="600" y1="0" x2="600" y2="100%" class="grid-line"/><line x1="700" y1="0" x2="700" y2="100%" class="grid-line"/><line x1="800" y1="0" x2="800" y2="100%" class="grid-line"/><line x1="900" y1="0" x2="900" y2="100%" class="grid-line"/><line x1="1000" y1="0" x2="1000" y2="100%" class="grid-line"/><line x1="1100" y1="0" x2="1100" y2="100%" class="grid-line"/><line x1="1200" y1="0" x2="1200" y2="100%" class="grid-line"/><line x1="1300" y1="0" x2="1300" y2="100%" class="grid-line"/><line x1="1400" y1="0" x2="1400" y2="100%" class="grid-line"/><line x1="1500" y1="0" x2="1500" y2="100%" class="grid-line"/><line x1="1600" y1="0" x2="1600" y2="100%" class="grid-line"/><line x1="0" y1="100" x2="100%" y2="100" class="grid-line"/><line x1="0" y1="200" x2="100%" y2="200" class="grid-line"/><line x1="0" y1="300" x2="100%" y2="300" class="grid-line"/><line x1="0" y1="400" x2="100%" y2="400" class="grid-line"/><line x1="0" y1="500" x2="100%" y2="500" class="grid-line"/><line x1="0" y1="600" x2="100%" y2="600" class="grid-line"/><line x1="0" y1="700" x2="100%" y2="700" class="grid-line"/><line x1="0" y1="800" x2="100%" y2="800" class="grid-line"/></g><g transform="translate(0, 200)"><rect x="250" y="120" width="400" height="260" rx="8" ry="8" class="browser-frame"/><rect x="250" y="120" width="400" height="30" rx="8" ry="8" class="browser-top"/><text x="294" y="140" text-anchor="middle" class="loading-text">Loading...</text><rect x="270" y="160" width="360" height="20" class="skeleton"/><rect x="270" y="190" width="200" height="15" class="skeleton"/><rect x="270" y="215" width="300" height="15" class="skeleton"/><rect x="270" y="240" width="360" height="90" class="skeleton"/><rect x="270" y="340" width="180" height="20" class="skeleton"/></g><g transform="translate(0, 200)"><path d="M100 300 H250 V120" class="trace-flow"/><path d="M800 200 H650 V380" class="trace-flow"/><path d="M400 520 V380 H250" class="trace-flow"/><path d="M500 50 V120 H650" class="trace-flow"/></g></svg></div>`;
+async function blog(slug,pid){view(BL);const b=await get('blogs',slug);if(!b)throw 0;b.slug=slug;
+ document.documentElement.style.setProperty('--ac',b.color);
+ if(b.noindex)document.head.insertAdjacentHTML('beforeend','<meta name="robots" content="noindex">');
+ if(!pid){const ps=await list('posts',['slug',slug],['status','terbit']);let n=b.perPage;
+  view(head(b)+`<p>${esc(b.desc)}</p><div id="ls"></div><div class="row"><button class="btn" id="more">Muat lagi</button></div>`);
+  const draw=()=>{$('#ls').innerHTML=items(ps.slice(0,n));$('#more').hidden=n>=ps.length};draw();$('#more').onclick=()=>{n+=b.perPage;draw()};document.title=b.title;return}
+ const p=await get('posts',pid);if(!p||p.slug!==slug)throw 0;document.title=p.title;
+ if(p.status==='terbit'&&user?.uid!==p.uid)updateDoc(doc(db,'posts',pid),{views:increment(1)}).catch(()=>{});
+ view(head(b)+`<h1>${esc(p.title)}</h1><p class="mute">${date(p.at)} ${esc(p.labels)}</p><div class="read">${DOMPurify.sanitize(p.body)}</div><div class="row"><button class="btn" id="share">Bagikan</button></div>${b.comments?'<h2>Komentar</h2><div id="cs"></div><textarea id="c" maxlength="1000" placeholder="Tulis komentar"></textarea><div class="row"><button class="btn pri" id="send">Kirim</button></div>':''}`);
+ $('#share').onclick=()=>navigator.share?navigator.share({title:p.title,url:location.href}).catch(()=>{}):navigator.clipboard.writeText(location.href).then(()=>say('Tautan disalin.'));
+ if(!b.comments)return;
+ const load=async()=>$('#cs').innerHTML=(await list('comments',['postId',pid])).map(c=>`<p class="item"><span><b>${esc(c.name)}</b><br>${esc(c.text)}</span></p>`).join('');load();
+ $('#send').onclick=async()=>{if(!user)return A.signInWithPopup(auth,new A.GoogleAuthProvider());const t=$('#c').value.trim();if(!t)return;
+  await setDoc(doc(db,'comments',rid()),{uid:user.uid,name:user.displayName||'Pembaca',text:t,postId:pid,slug,at:Date.now()});$('#c').value='';load()}}
+
+async function route(){const[a,b]=location.pathname.split('/').filter(Boolean);document.title='Raplix Blog';document.documentElement.style.removeProperty('--ac');$('meta[name=robots]')?.remove();
+ $('#top').innerHTML=`<a href="/"><b><em style="font-size:1.8rem">R</em> Raplix <em>Blog</em></b></a>${user?`<a href="/profile">${me?.photo?`<img class="ava" style="width:36px;height:36px" src="${esc(me.photo)}" alt="Profil">`:'Profil'}</a>`:'<a class="btn" href="/masuk">Masuk</a>'}`;
+ $('#bot').innerHTML=(user&&me?[['/dashboard','home','Dashboard'],['/dashboard/posting','doc','Artikel'],['/dashboard/statistik','chart','Statistik'],['/profile','user','Profil']]:[['/','home','Beranda'],['/daftar','pen','Daftar'],['/masuk','user','Masuk']]).map(([h,i,l])=>`<a class="${location.pathname===h?'on':''}" href="${h}">${icon(I[i])}${l}</a>`).join('');
+ try{if(!a||a==='index.html')return await home();
+  if(a==='masuk'||a==='daftar'){if(!user)return authPage(a==='daftar');if(!me)return b==='profil'?profileStep():address();if(b==='sukses')return success();return to('/dashboard')}
+  if(['dashboard','tulis','profile','settings'].includes(a)){if(!user)return to('/masuk');if(!me)return to('/daftar');
+   if(a==='tulis')return await editor(b);if(a==='profile')return await profile();if(a==='settings')return settings(b);return await dash(b||'home')}
+  await blog(a,b?.replace('.html',''))}
+ catch(e){console.error(e);view(`<!-- From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/fat-horse-65
+MIT License, Copyright (c) Praashoo7 (Prashant) -->
+<div class="nf404"><div class="main"><div class="antenna"><div class="antenna_shadow"></div><div class="a1"></div><div class="a1d"></div><div class="a2"></div><div class="a2d"></div><div class="a_base"></div></div>
+<div class="tv"><div class="cruve"><svg class="curve_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 189.929 189.929"><path d="M70.343,70.343c-30.554,30.553-44.806,72.7-39.102,115.635l-29.738,3.951C-5.442,137.659,11.917,86.34,49.129,49.13C86.34,11.918,137.664-5.445,189.928,1.502l-3.95,29.738C143.041,25.54,100.895,39.789,70.343,70.343z"></path></svg></div>
+<div class="display_div"><div class="screen_out"><div class="screen_out1"><div class="screen"><span class="notfound_text"> NOT FOUND</span></div><div class="screenM"><span class="notfound_text"> NOT FOUND</span></div></div></div></div>
+<div class="lines"><div class="line1"></div><div class="line2"></div><div class="line3"></div></div>
+<div class="buttons_div"><div class="b1"><div></div></div><div class="b2"></div><div class="speakers"><div class="g1"><div class="g11"></div><div class="g12"></div><div class="g13"></div></div><div class="g"></div><div class="g"></div></div></div></div>
+<div class="bottom"><div class="base1"></div><div class="base2"></div><div class="base3"></div></div></div>
+<div class="text_404"><div>4</div><div>0</div><div>4</div></div></div>`+'<h1>Halaman tidak ditemukan</h1><p class="mute">Atau data belum bisa dimuat.</p><a class="btn" href="/">Ke beranda</a>')}}
+document.addEventListener('click',e=>{const y=e.target.closest('[data-eye]');if(y){const i=y.previousElementSibling;i.type=i.type==='password'?'text':'password';return}
+ if(e.target.closest('[data-start]'))return go(user?'/dashboard':'/daftar');const l=e.target.closest('a[href^="/"]');if(l&&!e.ctrlKey&&!e.metaKey){e.preventDefault();go(l.getAttribute('href'))}});
+onpopstate=route;
+
+const isBlog=!['','dashboard','tulis','daftar','masuk','profile','settings','index.html'].includes(location.pathname.split('/')[1]);if(isBlog){$('#load').innerHTML=BL;$('#load').classList.add('dk')}
+const done=()=>setTimeout(()=>{const l=$('#load');if(l){l.classList.add('off');setTimeout(()=>l.remove(),600)}},isBlog?0:Math.max(0,1500-performance.now()));
+A.onAuthStateChanged(auth,async u=>{user=u;try{me=u?await mine():null}catch{say('Data akun gagal dimuat.')}await route();done()});
+</script></body></html>
